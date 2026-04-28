@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Memory Card Game</title>
+<style>
+    body {
+        font-family: Arial;
+        text-align: center;
+        background: #111;
+        color: white;
+    }
+    h1 {
+        margin-top: 20px;
+    }
+    #gameBoard {
+        display: grid;
+        grid-template-columns: repeat(4, 80px);
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .card {
+        width: 80px;
+        height: 80px;
+        background: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 30px;
+        cursor: pointer;
+        border-radius: 10px;
+    }
+    .flipped {
+        background: #0f0;
+        color: black;
+    }
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<h1>🧠 Memory Card Game</h1>
+<p>Moves: <span id="moves">0</span></p>
+<button onclick="startGame()">Restart</button>
+
+<div id="gameBoard"></div>
+
+<script>
+const symbols = ["🍎","🍌","🍇","🍒","🍉","🍍","🥝","🍑"];
+let cards = [];
+let flippedCards = [];
+let moves = 0;
+
+const board = document.getElementById("gameBoard");
+
+function startGame() {
+    board.innerHTML = "";
+    moves = 0;
+    document.getElementById("moves").innerText = moves;
+
+    cards = [...symbols, ...symbols]
+        .sort(() => 0.5 - Math.random());
+
+    cards.forEach(symbol => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.symbol = symbol;
+
+        card.onclick = () => flipCard(card);
+
+        board.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (flippedCards.length < 2 && !card.classList.contains("flipped")) {
+        card.classList.add("flipped");
+        card.innerText = card.dataset.symbol;
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+            moves++;
+            document.getElementById("moves").innerText = moves;
+            checkMatch();
+        }
+    }
+}
+
+function checkMatch() {
+    const [card1, card2] = flippedCards;
+
+    if (card1.dataset.symbol === card2.dataset.symbol) {
+        flippedCards = [];
+    } else {
+        setTimeout(() => {
+            card1.classList.remove("flipped");
+            card2.classList.remove("flipped");
+            card1.innerText = "";
+            card2.innerText = "";
+            flippedCards = [];
+        }, 800);
+    }
+}
+
+// Start game automatically
+startGame();
+</script>
+
+</body>
+</html>
